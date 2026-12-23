@@ -17,7 +17,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VER="${GITHUB_REF_NAME#rel-}"
+          VER="$(echo "${GITHUB_REF_NAME#rel-}" | sed "s/[a-z]*$//")"   # rel-0.38.1b ripubblica la v0.38.1
           gh release delete "v$VER" --yes --cleanup-tag || true
           gh release create "v$VER" release/GestioneTitoli.exe release/GestioneTitoli.apk \
             --target "$GITHUB_SHA" \
