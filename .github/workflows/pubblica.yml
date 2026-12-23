@@ -1,0 +1,26 @@
+name: Pubblica release
+
+# Si avvia quando viene caricato un ramo rel-X.Y.Z: crea la release vX.Y.Z con i file della cartella release/
+on:
+  push:
+    branches: [ 'rel-*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Crea la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER="${GITHUB_REF_NAME#rel-}"
+          gh release delete "v$VER" --yes --cleanup-tag || true
+          gh release create "v$VER" release/GestioneTitoli.exe release/GestioneTitoli.apk \
+            --target "$GITHUB_SHA" \
+            --title "Gestione Titoli beta $VER" \
+            --notes-file release/NOTE.md \
+            --latest
